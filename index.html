@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CRITICAL SYSTEM OVERRIDE</title>
+    <style>
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            background: #000; 
+            overflow-x: hidden; 
+            overflow-y: auto; 
+            font-family: 'Courier New', Courier, monospace; 
+            color: #FF0000; 
+            scroll-behavior: smooth;
+        }
+
+        #main-container { 
+            display: flex; flex-direction: column; 
+            min-height: 100vh; 
+            padding: 5vh 0 5vh 5vw; 
+            box-sizing: border-box;
+        }
+
+        #terminal-area { 
+            display: flex; flex-direction: column; 
+            width: 90%; 
+            max-width: 1200px;
+        }
+
+        .line { 
+            width: 100%; 
+            white-space: nowrap; 
+            overflow: hidden; 
+            font-size: clamp(12px, 2vw, 18px); 
+            line-height: 1.4; 
+            min-height: 1.4em;
+            text-shadow: 0 0 5px #FF0000;
+        }
+
+        .success-line {
+            color: #00FF00 !important;
+            text-shadow: 0 0 8px #00FF00 !important;
+            font-weight: bold;
+        }
+
+        #hiddenInput { position: absolute; opacity: 0; pointer-events: none; left: -9999px; }
+
+        #input-area { 
+            margin-top: 5vh; 
+            margin-bottom: 8vh; 
+            display: none; 
+            align-items: center; 
+        }
+
+        #label-text { 
+            font-size: clamp(16px, 2.5vw, 22px); 
+            font-weight: bold; 
+            color: #00FF00; 
+            margin-right: 10px; 
+            white-space: pre;
+        }
+        
+        #passInput { 
+            border: 2px solid #00FF00; 
+            font-size: clamp(16px, 2.5vw, 22px); 
+            width: clamp(130px, 20vw, 300px); 
+            padding: 3px 5px; 
+            outline: none; 
+            background: transparent; 
+            color: #00FF00; 
+            text-transform: uppercase; 
+            font-family: inherit;
+        }
+
+        .blink-cursor::after { content: '_'; animation: blink 0.8s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body onclick="focarInput()">
+
+    <input type="text" id="hiddenInput" autocomplete="off" autofocus>
+
+    <div id="main-container">
+        <div id="terminal-area"></div>
+        <div id="input-area">
+            <span id="label-text"></span>
+            <input type="text" id="passInput" autocomplete="off">
+        </div>
+    </div>
+
+    <script>
+        const terminalArea = document.getElementById('terminal-area');
+        const inputArea = document.getElementById('input-area');
+        const passInput = document.getElementById('passInput');
+        const labelText = document.getElementById('label-text');
+        const hiddenInput = document.getElementById('hiddenInput');
+        
+        const SENHA_CORRETA = "668010"; 
+        const COMANDO_START = "ACCESS PERMISSION - 2007";
+        let bootFinalizado = false;
+
+        const TOTAL_LINHAS_MAX = 1000;
+        const DELAY_MIN = 60; 
+        const DELAY_MAX = 120; 
+
+        function focarInput() {
+            if (!bootFinalizado) hiddenInput.focus();
+            else passInput.focus();
+        }
+
+        function scrollAutomatico() {
+            window.scrollTo(0, document.documentElement.scrollHeight || document.body.scrollHeight);
+        }
+
+        function gerarCharHacker() {
+            const c = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+-/=[]{}";
+            return c.charAt(Math.floor(Math.random() * c.length));
+        }
+
+        function promptInicial() {
+            const l = document.createElement('div');
+            l.className = "line blink-cursor";
+            l.style.color = "#00FF00";
+            l.textContent = "C: // ACCESS > ";
+            terminalArea.appendChild(l);
+
+            hiddenInput.addEventListener('input', function() {
+                let valor = this.value.toUpperCase();
+                l.textContent = "C: // ACCESS > " + valor;
+                if (valor === COMANDO_START) {
+                    bootFinalizado = true;
+                    this.blur();
+                    l.remove();
+                    iniciarProtocoloComplexo();
+                }
+            });
+        }
+
+        async function iniciarProtocoloComplexo() {
+            const linhaDaSorte = Math.floor(Math.random() * TOTAL_LINHAS_MAX) + 1;
+            
+            for (let i = 1; i <= TOTAL_LINHAS_MAX; i++) {
+                const nl = document.createElement('div');
+                nl.className = "line";
+                terminalArea.appendChild(nl);
+
+                if (i === linhaDaSorte) {
+                    // PRIMEIRA LINHA VERDE
+                    nl.className += "IP verification code found: 0800, viewing access granted.";
+                    nl.textContent = "ACCESS CONNECTING";
+                    scrollAutomatico();
+
+                    // ADICIONAR MAIS LINHAS AQUI
+                    await new Promise(r => setTimeout(r, 600)); // Pequena pausa dramática
+                    
+                    const nl2 = document.createElement('div');
+                    nl2.className = "line success-line";
+                    nl2.textContent = "Bypassing firewall layers... DONE";
+                    terminalArea.appendChild(nl2);
+                    scrollAutomatico();
+
+                    await new Promise(r => setTimeout(r, 600));
+                    
+                    const nl3 = document.createElement('div');
+                    nl3.className = "line success-line";
+                    nl3.textContent = "Establishing secure connection to core database...";
+                    terminalArea.appendChild(nl3);
+                    scrollAutomatico();
+
+                    setTimeout(animarEntradaSenha, 1500);
+                    break; 
+                } else {
+                    let trash = "RETRY_AUTH_ID_" + Math.floor(Math.random()*9999) + " >> ";
+                    for(let j=0; j<60; j++) trash += gerarCharHacker();
+                    nl.textContent = trash;
+                }
+
+                scrollAutomatico();
+                const delayAleatorio = Math.random() * (DELAY_MAX - DELAY_MIN) + DELAY_MIN;
+                await new Promise(r => setTimeout(r, delayAleatorio));
+            }
+        }
+
+        function animarEntradaSenha() {
+            inputArea.style.display = "flex";
+            const txt = "C: // KEYWORD: ";
+            let i = 0;
+            labelText.textContent = "";
+            const timer = setInterval(() => {
+                labelText.textContent += txt[i];
+                i++;
+                if (i >= txt.length) {
+                    clearInterval(timer);
+                    passInput.focus();
+                    scrollAutomatico();
+                }
+            }, 60);
+        }
+
+        // --- RESTANTE DA ESTRUTURA IGUAL ---
+        passInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (this.value.toUpperCase() === SENHA_CORRETA) {
+                    inputArea.style.display = "none";
+                    terminalArea.innerHTML = "";
+                    executarHackRapido(150, () => {
+                        animarAcessoConcedido(() => {
+                            revelarDados();
+                        });
+                    });
+                } else {
+                    this.value = "";
+                    labelText.textContent = "AUTH_ERROR. RETRY: ";
+                }
+            }
+        });
+
+        async function executarHackRapido(quantidade, callback) {
+            for (let i = 0; i < quantidade; i++) {
+                const nl = document.createElement('div');
+                nl.className = "line";
+                nl.style.color = "#00FF00";
+                terminalArea.appendChild(nl);
+                let txt = "";
+                for (let j = 0; j < 70; j++) txt += gerarCharHacker();
+                nl.textContent = txt;
+                scrollAutomatico();
+                await new Promise(r => setTimeout(r, 15));
+            }
+            if (callback) callback();
+        }
+
+        function animarAcessoConcedido(callback) {
+            terminalArea.innerHTML = "";
+            const l = document.createElement('div');
+            l.className = "line success-line";
+            terminalArea.appendChild(l);
+            const msg = "DECRYPTION COMPLETE. ACCESSING SECURE DATA...";
+            let i = 0;
+            const t = setInterval(() => {
+                l.textContent += msg[i];
+                i++;
+                if (i >= msg.length) {
+                    clearInterval(t);
+                    scrollAutomatico();
+                    setTimeout(() => { l.remove(); callback(); }, 1000);
+                }
+            }, 60);
+        }
+
+        const MENSAGEM_FINAL = [
+            
+            "C: // KEYWORD: GUILHERME GIULIANI",
+            " ",
+            "Senha id Apple : Guig668010",
+            "Senha Google : guilhermedavid668010@gmail.com : Guig2308@",
+            "Senha do Instagram : Gui668010",
+            "Senha Facebook :Guig2308@",
+            "Senha discord: Guig2308",
+            "Senha Google : guilhermegiulian668010@gmail.com : 29062007668010",
+            "Senha Awe : Gui668010@",
+            "Senha gov : 20291901Gu@",
+            "Senha picpay :23080405",
+            "Senha steam : Guig668010",
+            "Senha Microsoft : Guig230804",
+            "Senha rockstar : Gui23080609",
+            "Senha épica games : Guig2308",
+            "Senha coinbase : Guig198754333@",
+            "Senha free fire: Gui@2308",
+            "Senha da caixa : 668010",
+            "Senha : guilhermegiuliani08@gmail.com : Guig230804",
+            "Acesso da Unirp : 20263809",
+            "senha: a67241",
+            "senha netflix: Guig2308@"
+        ];
+
+        function revelarDados() {
+            let idx = 0;
+            const interval = setInterval(() => {
+                if (idx >= MENSAGEM_FINAL.length) {
+                    clearInterval(interval);
+                    return;
+                }
+                const l = document.createElement('div');
+                l.className = "line";
+                l.style.color = "#00FF00";
+                terminalArea.appendChild(l);
+                
+                let target = MENSAGEM_FINAL[idx];
+                let cIdx = 0;
+                const typing = setInterval(() => {
+                    l.textContent = target.substring(0, cIdx) + gerarCharHacker();
+                    cIdx++;
+                    if (cIdx > target.length) {
+                        l.textContent = target;
+                        clearInterval(typing);
+                        scrollAutomatico();
+                    }
+                }, 10);
+                idx++;
+                scrollAutomatico();
+            }, 180);
+        }
+
+        window.onload = () => {
+            promptInicial();
+            setTimeout(focarInput, 500);
+        };
+    </script>
+</body>
+</html>
